@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #define _GNU_SOURCE
 #include <errno.h>
 #include <fcntl.h>
@@ -496,16 +495,3 @@ int main(int argc, char *argv[]) {
     return 0;
 }
 #endif
-=======
-#include <stdio.h>
-#include <stdlib.h>
-#include <signal.h>
-#include <unistd.h>
-
-int main(void){
-
-printf("Haven't started yet ;P");
-
-return 0;
-}
->>>>>>> d924ce0 (worker.c is added into src/ directory)
