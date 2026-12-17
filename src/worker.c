@@ -253,16 +253,18 @@ static void run_job(job_slot_t *slot, char *result_out, size_t result_sz,
     kill_reason_t reason = slot->reason;
     pthread_mutex_unlock(&slots_lock);
 
-    if (WIFEXITED(status)) {
-        snprintf(result_out, result_sz, "DONE %d", WEXITSTATUS(status));
+    if (reason == REASON_TIMEOUT) {
+        snprintf(result_out, result_sz, "KILLED TIMEOUT");
+    } else if (reason == REASON_CANCEL) {
+        snprintf(result_out, result_sz, "KILLED CANCEL");
+    } else if (stop_requested) {
+        snprintf(result_out, result_sz, "KILLED SIGNAL 9");
     } else if (WIFSIGNALED(status)) {
-        if (reason == REASON_TIMEOUT) {
-            snprintf(result_out, result_sz, "KILLED TIMEOUT");
-        } else if (reason == REASON_CANCEL) {
-            snprintf(result_out, result_sz, "CANCELLED");
-        } else {
-            snprintf(result_out, result_sz, "KILLED SIGNAL %d", WTERMSIG(status));
-        }
+        snprintf(result_out, result_sz, "KILLED SIGNAL %d", WTERMSIG(status));
+    } else if (WIFEXITED(status)) {
+        snprintf(result_out, result_sz, "DONE %d", WEXITSTATUS(status));
+    } else {
+        snprintf(result_out, result_sz, "DONE 0");
     }
 }
 
@@ -444,19 +446,40 @@ int main(int argc, char *argv[]) {
     }
 
     char line[PROTO_LINE];
+    struct pollfd pfd;
+    pfd.fd = server_fd;
+    pfd.events = POLLIN;
+
     while (!stop_requested) {
-        int rc = recv_line(server_fd, line, sizeof(line));
-        if (rc <= 0) {
-            /* EINTR on SIGTERM or EOF/error if server disconnected */
+        int pr = poll(&pfd, 1, 100); /* 100 ms timeout so stop_requested is checked promptly */
+        if (stop_requested) {
             break;
         }
+        if (pr < 0) {
+            if (errno == EINTR) {
+                continue; /* Re-check stop_requested at top of loop */
+            }
+            perror("poll");
+            break;
+        }
+        if (pr == 0) {
+            continue; /* 100 ms elapsed with no data; loop back to check stop_requested */
+        }
 
-        if (strncmp(line, "JOB ", 4) == 0) {
-            handle_job_msg(line);
-        } else if (strncmp(line, "CANCEL ", 7) == 0) {
-            handle_cancel_msg(line);
-        } else {
-            fprintf(stderr, "worker: ignoring unknown message: %s\n", line);
+        /* Only call recv_line() when poll() reports data or hangup/error */
+        if (pfd.revents & (POLLIN | POLLHUP | POLLERR | POLLNVAL)) {
+            int rc = recv_line(server_fd, line, sizeof(line));
+            if (rc <= 0) {
+                break; /* Server closed connection or read error */
+            }
+
+            if (strncmp(line, "JOB ", 4) == 0) {
+                handle_job_msg(line);
+            } else if (strncmp(line, "CANCEL ", 7) == 0) {
+                handle_cancel_msg(line);
+            } else {
+                fprintf(stderr, "worker: ignoring unknown message: %s\n", line);
+            }
         }
     }
 
@@ -465,6 +488,7 @@ int main(int argc, char *argv[]) {
     free(slots);
     printf("worker: exiting\n");
     return 0;
+
 }
 #else
 /* Standalone test mode:
