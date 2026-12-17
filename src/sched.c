@@ -118,7 +118,7 @@ job_t *sched_pick_next(void)
     int best_p = -1;
     double now = now_seconds();
     fprintf(stderr, "sched: queue");
-    for (int i = 0; i < jobs_count(); i++) {
+    for (int i = 1; i <= jobs_count(); i++) {
         job_t *j = jobs_at(i);
         if (j == NULL || j->state != QUEUED)
             continue;
