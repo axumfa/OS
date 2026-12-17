@@ -1,0 +1,10 @@
+# built programs
+/server
+/worker
+/client
+*.o
+# Part 2 journal and job outputs (Details 2, upload checklist 5)
+jobs.log
+out/
+# test output
+tests/logs/
