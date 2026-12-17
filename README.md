@@ -1,5 +1,5 @@
 
-# OS
+# OS Team 3
 
 test
 
@@ -35,8 +35,26 @@ Owner: Shaxina
 
 \*\*Server and worker:\*\* read lines only with `recv\_line()` from proto.h.
 
+## Worker and Limits
 
+Owner: Nishonova Asalxon (u2410165)
 
+The worker connects to the job server, executes up to `K` jobs concurrently in isolated process groups, enforces timeouts and cancellations, and reports results and captured output back over the shared wire protocol (`src/proto.c`).
+
+| File | What it is |
+|---|---|
+| `src/worker.c` | Job execution worker: maintains a `K`-slot active job table protected by `slots_lock`, spawns one detached thread per running job (`fork` + `setpgid` + `exec`), drains stdout/stderr via `poll()` against a `CLOCK_MONOTONIC` deadline, reaps process groups cleanly to prevent zombies, and sends `HELLO`, `REPORT`, and `BYE` using `send_lock`. |
+
+**Build:** `gcc -Wall -Wextra -pthread src/worker.c src/proto.c -o worker`
+*(Note: do not pass `-Isrc` when compiling `worker.c`, because `src/sched.h` shadows the system `<sched.h>` included by `<pthread.h>`.)*
+
+**Run:** `./worker <server_ip> <port> <K>`
+On startup, `stdout` is line-buffered (`setvbuf(stdout, NULL, _IOLBF, 0)`) and the worker prints `worker: connected to <host>:<port>, K=<K>` so redirected test logs receive the start line immediately.
+
+**Key behavior & limits:**
+- **Concurrency & isolation:** Runs up to `K` jobs simultaneously, each in its own process group (`setpgid`) so timeouts, cancellations, and shutdown kill the entire child tree (`kill(-pid, SIGKILL)`).
+- **No zombies & clean reaping:** Reaps exited children and remaining group members with `waitpid()` before reporting completion.
+- **Signals & `SIGTERM` shutdown:** `SIGPIPE` is ignored. `SIGTERM` sets `stop_requested` without `SA_RESTART`. The main loop polls `server_fd` every 100 ms and checks `stop_requested` before calling `recv_line()`, sends `kill(-pid, SIGKILL)` to all active job groups, waits up to 1.5 s for job threads to reap and report `KILLED SIGNAL 9`, sends `BYE`, and exits within 2 s.
 
 ## Testing and load
 

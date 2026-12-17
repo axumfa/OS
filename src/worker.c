@@ -1,3 +1,30 @@
+/* src/worker.c - the job execution worker: connects to the server, runs
+ * up to K jobs concurrently in isolated process groups, enforces timeouts
+ * and cancellations, and reports results over proto.c.
+ *
+ * Usage: ./worker <server_ip> <port> <K>
+ *
+ * Threads:
+ *   - main thread: polls the server socket every 100 ms to check
+ *     stop_requested before calling recv_line(); handles JOB and CANCEL.
+ *   - one detached thread per running job (up to K active slots): runs
+ *     the command via fork/setpgid/exec, drains stdout/stderr with poll()
+ *     against a CLOCK_MONOTONIC deadline, reaps the group, and sends
+ *     REPORT <id> <status> <bytes>.
+ *
+ * Locking:
+ *   - slots_lock protects the K-slot table (job ID, pid, active flag,
+ *     and kill reason).
+ *   - send_lock serialises all writes to server_fd (HELLO, REPORT, BYE).
+ *
+ * Signals & shutdown:
+ *   - SIGPIPE is ignored at startup.
+ *   - SIGTERM sets stop_requested without SA_RESTART; main wakes up
+ *     within 100 ms, sends kill(-pid, SIGKILL) to every active group,
+ *     waits up to 1.5 s for job threads to reap and report KILLED SIGNAL 9,
+ *     sends BYE, and exits within 2 s.
+ */
+
 #define _GNU_SOURCE
 #include <errno.h>
 #include <fcntl.h>
@@ -414,6 +441,7 @@ static void shutdown_all_jobs(bool send_bye) {
 
 #ifndef TEST_RUN_JOB
 int main(int argc, char *argv[]) {
+    setvbuf(stdout, NULL, _IOLBF, 0);
     if (argc < 3 || argc > 4) {
         fprintf(stderr, "Usage: %s <server-host> <server-port> [K]\n", argv[0]);
         return 1;
