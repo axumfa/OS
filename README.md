@@ -4,7 +4,7 @@ Team leader: Axmedov Umidjon
 
 | Component | Owner |
 |---|---|
-| Protocol and client | Shaxina Shamsiddinova |
+| Protocol and client | Shaxinabonu Shamsiddinova |
 | Scheduler and policy | Ilyas Qdirbaev |
 | Worker and limits | Asalxon Nishonova |
 | Durability and recovery, `src/server.c` | Umidjon Axmedov |
