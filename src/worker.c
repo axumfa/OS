@@ -283,7 +283,7 @@ static void run_job(job_slot_t *slot, char *result_out, size_t result_sz,
     if (reason == REASON_TIMEOUT) {
         snprintf(result_out, result_sz, "KILLED TIMEOUT");
     } else if (reason == REASON_CANCEL) {
-        snprintf(result_out, result_sz, "KILLED CANCEL");
+        snprintf(result_out, result_sz, "CANCELLED");
     } else if (stop_requested) {
         snprintf(result_out, result_sz, "KILLED SIGNAL 9");
     } else if (WIFSIGNALED(status)) {
@@ -311,16 +311,18 @@ static void *job_thread_main(void *arg) {
         run_job(slot, result_words, sizeof(result_words), out_buf, &out_len);
     }
 
-    send_report(slot->id, result_words, out_buf, out_len);
-    free(out_buf);
-
+    char id[ID_MAX];
     pthread_mutex_lock(&slots_lock);
+    snprintf(id, sizeof(id), "%s", slot->id);
     free(slot->cmd);
     slot->cmd = NULL;
     slot->pid = 0;
     slot->reason = REASON_NONE;
     slot->in_use = false;
     pthread_mutex_unlock(&slots_lock);
+
+    send_report(id, result_words, out_buf, out_len);
+    free(out_buf);
 
     return NULL;
 }

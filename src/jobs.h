@@ -5,7 +5,7 @@
 #include <stddef.h>
 
 #ifndef TEAM_PREFIX
-#define TEAM_PREFIX  "T3-"      /* team 3 */
+#define TEAM_PREFIX  "T3-"       /* our team number */
 #endif
 #define JOURNAL_PATH "jobs.log"
 #define OUT_DIR      "out"
