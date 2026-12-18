@@ -1,39 +1,29 @@
+# Team 3 - Job Runner (SOC 3010 Term Project)
 
-# OS Team 3
+Team leader: Axmedov Umidjon
 
-test
-
-
-
-
-
-
-
-\## Protocol and client
-
-Owner: Shaxina
-
-
-
-| File | What it is |
-
+| Component | Owner |
 |---|---|
+| Protocol and client | Shaxina |
+| Scheduler and policy | Ilyas Qdirbaev |
+| Worker and limits | Asalxon Nishonova |
+| Durability and recovery, `src/server.c` | Axmedov Umidjon |
+| Operations and report | Shahrizoda |
+| Testing and load | Zumradxon Akbarova |
 
-| `PROTOCOL.md` | The wire format: every message between client, server and worker, its fields and its answer. |
+## Build and run
 
-| `src/proto.h` | Declarations of the shared send/receive functions and `PROTO\_LINE` (longest line, 4096 bytes). Used by client, server and worker. |
+    make
+    ./server <port>
+    ./worker <server-host> <server-port> [K]
+    ./client <server-host> <server-port> <verb> ...
 
-| `src/proto.c` | `send\_all` (send every byte), `send\_line` (send one line ending in `\\n`), `recv\_line` (read one line in a loop; returns -1 if the other side died halfway, so a half message is never used), `recv\_exact` (read exactly N bytes, for a job's output). |
+## Tests
 
-| `src/client.c` | The client: `submit`, `status`, `cancel`, `fetch`. Sends one request line, reads one answer, prints it and exits with the contract's code (0, 1, 2; 3 = cannot connect; 4 = wrong usage). |
-
-
-
-\*\*Build:\*\* `gcc -Wall -o client src/client.c src/proto.c`
-
-
-
-\*\*Server and worker:\*\* read lines only with `recv\_line()` from proto.h.
+    bash tests/selfcheck.sh     # rows 1-13
+    bash tests/load8.sh         # eight clients
+    bash tests/hygiene.sh       # zombies and descriptors
+    bash tests/crash.sh         # kill -9 recovery
 
 ## Worker and Limits
 
@@ -98,10 +88,11 @@ The tests also fail when they should. We planted bugs in copies of the code and 
 
 Open points for the other owners (none of them fails a test today):
 
-- **Worker:** on cancel it reports `KILLED CANCEL`; PROTOCOL.md says `REPORT <id> CANCELLED <N>`. Harmless today (the server already set CANCELLED), but it does not match our own protocol.
 - **Worker:** `job_thread_main` sends the REPORT before it frees the slot. If the server's next JOB arrives in between, the worker answers "all slots are busy" and drops that job. Never seen even at 600 jobs, but freeing the slot before `send_report` closes the gap.
 - **Repository:** `src/worker` is a compiled program in git; `make` builds it. Remove it with `git rm --cached src/worker`.
 
 Before the upload: run `bash tests/selfcheck.sh` on a fresh clone of the exact upload commit and keep `tests/logs/selfcheck.txt`.
 
 Nothing in `tests/` reads our C code; the scripts only use the command line from Details 1 §5, like the assistant's script. So changes inside `server.c` or `worker.c` never require changes to the tests.
+
+Protocol: PROTOCOL.md. Real bugs: docs/failures.md.
