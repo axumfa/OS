@@ -1,4 +1,3 @@
-cat > README.md << 'EOF'
 # Team 3 - Job Runner (SOC 3010 Term Project)
 
 Team leader: Axmedov Umidjon
@@ -27,4 +26,3 @@ Team leader: Axmedov Umidjon
     bash tests/crash.sh         # kill -9 recovery
 
 Protocol: PROTOCOL.md. Real bugs: docs/failures.md.
-EOF
