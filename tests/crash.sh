@@ -63,11 +63,20 @@ row_end
 
 row_start "every printed id survived the crashes and finished"
 expect_true "at least one id was printed" test -s "$IDS"
-LAST=$(sort -t- -k2 -n "$IDS" | tail -n 1)  # the newest id
-wait_state "$LAST" "DONE 0" 60               # when the newest is done, all should be
-BAD=""                                       # ids that are not DONE 0
-for id in $(sort -u "$IDS"); do
-    [ "$(status_of "$id")" = "$id DONE 0" ] || BAD+="$id "
+# Jobs do NOT finish in id order: after a crash, old RUNNING jobs go back to
+# the queue, so a newer job can finish before them. So we check every id,
+# again and again, until all are DONE 0 or 60 s have passed in total.
+# (One shared 60 s limit, not 60 s per id: if many ids were really lost,
+#  "60 s each" would make this test hang for hours.)
+BAD=$(sort -u "$IDS" | tr '\n' ' ')          # ids not yet seen as DONE 0
+END=$((SECONDS + 60))                        # SECONDS = bash's built-in clock
+while [ -n "$BAD" ] && [ "$SECONDS" -lt "$END" ]; do
+    STILL=""
+    for id in $BAD; do
+        [ "$(status_of "$id")" = "$id DONE 0" ] || STILL+="$id "
+    done
+    BAD=$STILL
+    [ -n "$BAD" ] && sleep 1                 # some not done yet: look again in 1 s
 done
 expect "$(echo -n "$BAD" | wc -w | tr -d ' ')" 0 "number of ids lost or not DONE 0 (first ones: $(echo $BAD | cut -d' ' -f1-10), see: ./client 127.0.0.1 $PORT status <id>)"
 row_end

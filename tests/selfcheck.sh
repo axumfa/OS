@@ -114,7 +114,7 @@ row_end
 # NEEDS: a silent client must not block the others (same as row 7).
 row_start "row 8: a silent client (nc) does not block a submit"
 # "sleep 15 | nc ..." opens a connection and sends nothing for 15 s.
-( sleep 15 | nc "$HOST" "$PORT" >/dev/null 2>&1 ) &
+( sleep 15 | nc "$HOST" "$PORT" >/dev/null 2>&1 ) 2>/dev/null &   # 2>/dev/null: no "Terminated" message when we kill it
 HOLD=$!
 sleep 0.5                                      # let nc connect first
 run timeout 2 ./client "$HOST" "$PORT" submit "echo x" 10

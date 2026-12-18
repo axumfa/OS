@@ -153,6 +153,31 @@ wait_state() {
     return 1
 }
 
+# wait_all_state "<id id id ...>" <state> <seconds>
+# Like wait_state, but for MANY ids with ONE shared time limit.
+# Jobs may finish in any order, so it checks all of them again and again.
+# Afterwards NOT_OK holds the ids that never reached <state> (empty = all good).
+wait_all_state() {
+    local want=$2 end=$((SECONDS + $3)) id still
+    NOT_OK=$(echo $1)                       # echo squeezes extra spaces away
+    while [ -n "$NOT_OK" ]; do
+        still=""
+        for id in $NOT_OK; do
+            [ "$(status_of "$id")" = "$id $want" ] || still+="$id "
+        done
+        NOT_OK=$(echo $still)
+        [ -z "$NOT_OK" ] || [ "$SECONDS" -ge "$end" ] && break
+        sleep 1
+    done
+    [ -z "$NOT_OK" ]
+}
+
+# show_states "<id id ...>" -> prints the status of the first 5 ids (for FAIL messages)
+show_states() {
+    local id
+    for id in $(echo $1 | cut -d' ' -f1-5); do echo -n "[$(status_of "$id")] "; done
+}
+
 # ---------------------------------------------------------------- processes --
 
 # is_alive <pid> -> true while the process is running.
