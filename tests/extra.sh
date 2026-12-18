@@ -81,7 +81,7 @@ done
 row_end
 
 # ---------------------------------------------------------------------------
-row_start "bad arguments are refused with exit 4 (PROTOCOL.md: 4 = wrong usage)"
+row_start "bad arguments are refused with exit 4 (README protocol: 4 = wrong usage)"
 # timeout must be at least 1, priority must be 0-9, a command must be given.
 # The client checks these itself, before it even connects.
 run C submit "echo bad" 0;     expect "$RC" 4 "exit code for timeout 0"

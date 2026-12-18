@@ -358,6 +358,7 @@ static void *conn_thread(void *arg)
             else
                 fprintf(stderr, "server: bad HELLO: %s\n", line);
         } else {
+            printf("server: client connected\n");
             handle_client(fd, line);
         }
     }
@@ -367,6 +368,20 @@ static void *conn_thread(void *arg)
 }
 
 /* ---------- main ---------- */
+
+static int listen_fd = -1;                       /* closed by the SIGTERM handler */
+
+/* SIGTERM: print a line, close the listening socket, exit at once.
+   Only async-signal-safe calls. Exiting now loses nothing: every change
+   is already fsynced in jobs.log before it is applied or answered. */
+static void on_sigterm(int sig)
+{
+    static const char msg[] = "server: SIGTERM, shutting down\n";
+    (void)sig;
+    write(1, msg, sizeof msg - 1);
+    close(listen_fd);
+    _exit(0);
+}
 
 static int listen_on(int port)
 {
@@ -407,6 +422,15 @@ int main(int argc, char **argv)
     }
     signal(SIGPIPE, SIG_IGN);                    /* a vanished peer gives EPIPE, not death */
 
+    struct sigaction sa;                         /* before any thread is created */
+    memset(&sa, 0, sizeof sa);
+    sa.sa_handler = on_sigterm;
+    sigemptyset(&sa.sa_mask);
+    if (sigaction(SIGTERM, &sa, NULL) != 0) {
+        perror("server: sigaction");
+        return 1;
+    }
+
     if (jobs_recover(JOURNAL_PATH) != 0)
         return 1;
     sched_init();
@@ -414,6 +438,7 @@ int main(int argc, char **argv)
     int lfd = listen_on(port);
     if (lfd < 0)
         return 1;
+    listen_fd = lfd;
     printf("server: listening on port %d\n", port);
 
     /* Recovered QUEUED jobs wait here until a worker says HELLO. */

@@ -432,7 +432,7 @@ static void shutdown_all_jobs(bool send_bye) {
         usleep(10000); /* 10 ms */
     }
 
-    /* 3. Send BYE per PROTOCOL.md if shutting down due to SIGTERM */
+    /* 3. Send BYE (see the protocol in README.md) if shutting down due to SIGTERM */
     if (send_bye && server_fd >= 0) {
         pthread_mutex_lock(&send_lock);
         send_line(server_fd, "BYE");
