@@ -1,18 +1,11 @@
 
 # OS Team 3
 
-test
 
 
+## Protocol and client
 
-
-
-
-
-\## Protocol and client
-
-Owner: Shaxina
-
+Owner: Shaxina Shamsiddinova (u2410221)
 
 
 | File | What it is |
@@ -29,11 +22,9 @@ Owner: Shaxina
 
 
 
-\*\*Build:\*\* `gcc -Wall -o client src/client.c src/proto.c`
+**Build:** `gcc -Wall -o client src/client.c src/proto.c`
 
-
-
-\*\*Server and worker:\*\* read lines only with `recv\_line()` from proto.h.
+**Server and worker:** read lines only with `recv\_line()` from proto.h.
 
 ## Worker and Limits
 
