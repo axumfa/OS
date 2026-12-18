@@ -98,7 +98,6 @@ The tests also fail when they should. We planted bugs in copies of the code and 
 
 Open points for the other owners (none of them fails a test today):
 
-- **Durability:** `src/jobs.h` still has the example prefix `#define TEAM_PREFIX "T12-"`, so our ids are `T12-1`, `T12-2`, ... Details 1 §3: every id must start with OUR team number.
 - **Worker:** on cancel it reports `KILLED CANCEL`; PROTOCOL.md says `REPORT <id> CANCELLED <N>`. Harmless today (the server already set CANCELLED), but it does not match our own protocol.
 - **Worker:** `job_thread_main` sends the REPORT before it frees the slot. If the server's next JOB arrives in between, the worker answers "all slots are busy" and drops that job. Never seen even at 600 jobs, but freeing the slot before `send_report` closes the gap.
 - **Repository:** `src/worker` is a compiled program in git; `make` builds it. Remove it with `git rm --cached src/worker`.

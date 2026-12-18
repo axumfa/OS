@@ -52,7 +52,7 @@ static int allowed(jstate_t from, jstate_t to)
     return 0;                                  /* final states never change */
 }
 
-/* "T12-7" -> 7. Only the exact prefix followed by digits, no leading zero.
+/* "T3-7" -> 7. Only the exact prefix followed by digits, no leading zero.
    Does not look at the table, so it is safe without the lock. */
 static int parse_num(const char *id)
 {

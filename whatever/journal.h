@@ -3,7 +3,7 @@
  *
  *   Writing (while the server runs):
  *       int j = journal_open("jobs.log");
- *       journal_append(j, "SUBMIT T12-7 10 0 echo hello");
+ *       journal_append(j, "SUBMIT T3-7 10 0 echo hello");
  *
  *   Reading (once, when the server starts):
  *       int r = journal_read_open("jobs.log");

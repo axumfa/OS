@@ -25,10 +25,10 @@ Every answer starts with the **exit code the client uses**, then the text the cl
 | any verb, id never issued | `2 <id> UNKNOWN` | the text | 2 |
 | a line the server cannot parse | `4 ERR <reason>` | the text, on stderr | 4 |
 
-Examples: `SUBMIT 10 0 echo hello` → `0 T12-7`. `STATUS T12-7` → `0 T12-7 DONE 0`.
+Examples: `SUBMIT 10 0 echo hello` → `0 T3-7`. `STATUS T3-7` → `0 T3-7 DONE 0`.
 
 - `<timeout>` is whole seconds, ≥ 1. `<priority>` is 0–9 (the client sends 0 when none is given).
-- Ids are `T<team>-<n>`, for example `T12-7`.
+- Ids are `T<team>-<n>`, for example `T3-7`.
 - Client-side exit codes that never come from the server: **3** = cannot connect (`client: cannot connect to <host>:<port>` on stderr) or the connection broke before a full answer; **4** = wrong usage.
 
 ## Worker ↔ server (one long-lived connection, opened by the worker)

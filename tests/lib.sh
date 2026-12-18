@@ -25,7 +25,7 @@ mkdir -p "$LOG"
 
 SPID=""                # pid of the server we started (empty = none running)
 WPID=""                # pid of the worker we started
-PREFIX="T0"            # team prefix, e.g. T12. Learned from the first id we get.
+PREFIX="T0"            # team prefix, e.g. T3. Learned from the first id we get.
 PASSED=0
 FAILED=0
 
@@ -57,13 +57,13 @@ run() {
 # status_of <id>  -> prints the first line of "client status <id>"
 status_of() { C status "$1" 2>/dev/null | head -n 1; }
 
-# is_id <text>  -> true if the text looks like a job id, e.g. T12-7
+# is_id <text>  -> true if the text looks like a job id, e.g. T3-7
 is_id() { [[ "$1" =~ ^T[0-9]+-[0-9]+$ ]]; }
 
-# id_number T12-7 -> 7
+# id_number T3-7 -> 7
 id_number() { echo "${1##*-}"; }
 
-# remember_prefix T12-7 -> sets PREFIX=T12 (used by row 9 and others)
+# remember_prefix T3-7 -> sets PREFIX=T3 (used by row 9 and others)
 remember_prefix() { if is_id "$1"; then PREFIX=${1%-*}; fi; }
 
 # ------------------------------------------------------- PASS / FAIL rows --
@@ -143,7 +143,7 @@ wait_for() {
 
 # wait_state <id> <state> <seconds>
 # Asks "status <id>" again and again until the answer is "<id> <state>".
-# Example: wait_state T12-3 "DONE 0" 5
+# Example: wait_state T3-3 "DONE 0" 5
 wait_state() {
     local i
     for ((i = 0; i < $3 * 5; i++)); do
