@@ -463,6 +463,7 @@ int main(int argc, char *argv[]) {
     install_signal_handlers();
 
     server_fd = client_connect(host, port);
+    fcntl(server_fd, F_SETFD, FD_CLOEXEC);   /* jobs must not inherit the server socket */
     printf("worker: connected to %s:%d, K=%d\n", host, port, max_slots);
     fflush(stdout);
 

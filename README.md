@@ -4,11 +4,11 @@ Team leader: Axmedov Umidjon
 
 | Component | Owner |
 |---|---|
-| Protocol and client | Shaxina |
+| Protocol and client | Shaxina Shamsiddinova |
 | Scheduler and policy | Ilyas Qdirbaev |
 | Worker and limits | Asalxon Nishonova |
-| Durability and recovery, `src/server.c` | Axmedov Umidjon |
-| Operations and report | Shahrizoda |
+| Durability and recovery, `src/server.c` | Umidjon Axmedov |
+| Operations and report | Shahrizoda Nizomova |
 | Testing and load | Zumradxon Akbarova |
 
 ## Build and run
@@ -89,7 +89,6 @@ The tests also fail when they should. We planted bugs in copies of the code and 
 Open points for the other owners (none of them fails a test today):
 
 - **Worker:** `job_thread_main` sends the REPORT before it frees the slot. If the server's next JOB arrives in between, the worker answers "all slots are busy" and drops that job. Never seen even at 600 jobs, but freeing the slot before `send_report` closes the gap.
-- **Repository:** `src/worker` is a compiled program in git; `make` builds it. Remove it with `git rm --cached src/worker`.
 
 Before the upload: run `bash tests/selfcheck.sh` on a fresh clone of the exact upload commit and keep `tests/logs/selfcheck.txt`.
 
